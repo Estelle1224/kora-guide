@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KORA — 来华外国旅客的 AI 城市生活向导</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e8e4df;
+    --text: #1c1917;
+    --text-secondary: #57534e;
+    --text-muted: #8c8882;
+    --accent: #f97316;
+    --accent-hover: #ea580c;
+    --accent-subtle: #fff7ed;
+    --gradient-start: #f97316;
+    --gradient-end: #ef4444;
+    --card-shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --card-hover-shadow: 0 10px 25px rgba(0,0,0,.08), 0 4px 10px rgba(0,0,0,.04);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ---- container ---- */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ---- nav ---- */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: rgba(250,250,249,.85);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    padding: 14px 0;
+  }
+  .nav .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-logo {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .nav-cta {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    padding: 8px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background .2s;
+  }
+  .nav-cta:hover { background: var(--accent-hover); }
+
+  /* ---- hero ---- */
+  .hero {
+    padding: 140px 0 80px;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-subtle);
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    border: 1px solid #fed7aa;
+  }
+  .hero-badge .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
+  .hero h1 {
+    font-size: clamp(36px, 5.5vw, 60px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.15;
+    margin-bottom: 22px;
+  }
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto 36px;
+    line-height: 1.7;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-bottom: 44px;
+    flex-wrap: wrap;
+  }
+  .hero-stat {
+    text-align: center;
+  }
+  .hero-stat .num {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1px;
+  }
+  .hero-stat .label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .hero-cta-group {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    padding: 13px 28px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all .2s;
+    box-shadow: 0 4px 14px rgba(249,115,22,.35);
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(249,115,22,.4);
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface);
+    padding: 13px 28px;
+    border-radius: 10px;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    transition: all .2s;
+  }
+  .btn-secondary:hover {
+    border-color: #d6d3d1;
+    background: #fafaf9;
+  }
+
+  /* ---- sections ---- */
+  .section {
+    padding: 90px 0;
+  }
+  .section-header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: clamp(26px, 3.5vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    margin-bottom: 12px;
+  }
+  .section-desc {
+    font-size: 16px;
+    color: var(--text-secondary);
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* ---- features grid ---- */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 28px;
+    transition: all .25s;
+  }
+  .feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--card-hover-shadow);
+  }
+  .feature-icon {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 18px;
+    background: var(--accent-subtle);
+  }
+  .feature-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+  .feature-card p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  /* ---- pain-points ---- */
+  .pain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .pain-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    transition: all .25s;
+  }
+  .pain-card:hover {
+    box-shadow: var(--card-hover-shadow);
+  }
+  .pain-card .emoji { font-size: 28px; margin-bottom: 12px; display: block; }
+  .pain-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: #991b1b; }
+  .pain-card p { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
+  .pain-card .solution {
+    font-size: 13px;
+    color: #166534;
+    font-weight: 600;
+    background: #f0fdf4;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border-left: 3px solid #22c55e;
+  }
+
+  /* ---- how-to-use ---- */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    counter-reset: step;
+  }
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 30px 24px 24px;
+    position: relative;
+    transition: all .25s;
+  }
+  .step:hover {
+    box-shadow: var(--card-hover-shadow);
+  }
+  .step-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .step h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .step p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ---- platforms ---- */
+  .platforms {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+  .platform-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all .2s;
+  }
+  .platform-chip:hover {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+  }
+  .platform-chip .icon { font-size: 20px; }
+
+  /* ---- cities ---- */
+  .city-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .city-tag {
+    padding: 8px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  /* ---- FAQ ---- */
+  .faq-list {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+    padding: 22px 0;
+  }
+  .faq-q {
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+  }
+  .faq-q .arrow {
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: transform .25s;
+  }
+  .faq-item.open .faq-q .arrow {
+    transform: rotate(180deg);
+  }
+  .faq-a {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-top: 10px;
+    display: none;
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  /* ---- footer ---- */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .footer a { color: var(--text-secondary); text-decoration: none; }
+  .footer a:hover { color: var(--accent); }
+
+  /* ---- responsive ---- */
+  @media (max-width: 640px) {
+    .hero { padding: 110px 0 50px; }
+    .hero-stats { gap: 24px; }
+    .hero-stat .num { font-size: 26px; }
+    .section { padding: 60px 0; }
+    .nav-cta { font-size: 12px; padding: 6px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======= NAVBAR ======= -->
+<nav class="nav">
+  <div class="container">
+    <div class="nav-logo">KORA</div>
+    <a href="#start" class="nav-cta">开始使用 →</a>
+  </div>
+</nav>
+
+<!-- ======= HERO ======= -->
+<section class="hero" id="top">
+  <div class="container">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      已覆盖 15+ 城市 · 试点运行中
+    </div>
+    <h1>
+      一个<span class="highlight">对话</span>，<br>打开中国的全部精彩
+    </h1>
+    <p class="hero-subtitle">
+      KORA 是专为来华外国旅客打造的 AI 城市向导 ——<br>从落地、联网、支付到吃喝玩乐，用英文告诉它你要什么，剩下的它搞定。
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="num">350,000+</div>
+        <div class="label">真实对话轮次</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">2,000+</div>
+        <div class="label">服务外国旅客</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">15+</div>
+        <div class="label">覆盖城市</div>
+      </div>
+    </div>
+    <div class="hero-cta-group">
+      <a href="https://t.me/Kora_china_bot" target="_blank" rel="noopener" class="btn-primary">
+        💬 Telegram 上试试
+      </a>
+      <a href="#what-is-kora" class="btn-secondary">
+        了解更多 ↓
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ======= WHAT IS KORA ======= -->
+<section class="section" id="what-is-kora">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">What is KORA</div>
+      <h2 class="section-title">来中国旅游，一个 Bot 就够了</h2>
+      <p class="section-desc">
+        外国人来中国旅游常遇到语言不通、不会用微信/支付宝、不知道去哪吃、找不到靠谱攻略。KORA 用 AI 对答的方式一站式解决这些问题。
+      </p>
+    </div>
+
+    <div class="pain-grid">
+      <div class="pain-card">
+        <span class="emoji">🗣️</span>
+        <h4>语言不通</h4>
+        <p>餐厅菜单只有中文、出租车司机听不懂英文、路边问路没人会英语——旅行变成了生存挑战。</p>
+        <div class="solution">→ KORA 用英文对话，帮你翻译、指路、推荐本地人爱去的店</div>
+      </div>
+      <div class="pain-card">
+        <span class="emoji">📱</span>
+        <h4>支付 & 联网难</h4>
+        <p>没有微信支付 / 支付宝几乎寸步难行，买 SIM 卡流程不熟、连 WiFi 都困难。</p>
+        <div class="solution">→ KORA 手把手教你办 SIM 卡、绑卡、用移动支付</div>
+      </div>
+      <div class="pain-card">
+        <span class="emoji">🍜</span>
+        <h4>不知道吃什么</h4>
+        <p>大众点评是中文的、Google Maps 信息不全、TripAdvisor 上都是游客店。</p>
+        <div class="solution">→ KORA 推荐本地人真正爱去的馆子，还能解释每道菜是什么</div>
+      </div>
+      <div class="pain-card">
+        <span class="emoji">🗺️</span>
+        <h4>攻略过时</h4>
+        <p>网上的英文攻略不是 2019 年的就是泛泛而谈，实际到了才发现店关了、路线不对。</p>
+        <div class="solution">→ KORA 基于实时信息回答，每次对话都是最新的</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= FEATURES ======= -->
+<section class="section" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">一个 Bot，覆盖旅途全部场景</h2>
+      <p class="section-desc">
+        不需要下载一堆 App、不用切换多个平台。告诉 KORA 你想做什么，它帮你搞定。
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🛬</div>
+        <h3>落地指南</h3>
+        <p>机场交通怎么选、地铁怎么坐、打车 App 怎么用——从落地第一刻开始陪伴。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📶</div>
+        <h3>联网 & SIM 卡</h3>
+        <p>推荐最划算的 SIM 卡套餐，告诉你去哪买、怎么激活。eSIM 也能搞定。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h3>支付攻略</h3>
+        <p>一步步教你绑 Visa/Mastercard 到支付宝/微信，解释付款码、扫码支付怎么用。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🍲</div>
+        <h3>美食推荐</h3>
+        <p>根据你的位置和口味推荐本地人常去的餐厅。会告诉你点什么菜、辣不辣、有没有素食选项。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏛️</div>
+        <h3>景点 & 路线</h3>
+        <p>热门景点怎么去、门票怎么买、什么时间人少。还能规划半日/一日 City Walk 路线。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🚇</div>
+        <h3>交通出行</h3>
+        <p>地铁换乘攻略、高铁票怎么买、共享单车怎么扫——在中国出行的全套方案。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🆘</div>
+        <h3>紧急帮助</h3>
+        <p>生病了去哪家医院、丢了护照怎么办、需要翻译帮助——紧急情况下给你靠谱指引。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎭</div>
+        <h3>本地玩法</h3>
+        <p>不止景点——Livehouse、市集、展览、本地活动，像朋友一样给你 insider 推荐。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= HOW TO USE ======= -->
+<section class="section" id="start">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Get Started</div>
+      <h2 class="section-title">3 步开始使用 KORA</h2>
+      <p class="section-desc">不需要注册、不需要下载 App、不需要翻墙。打开即用。</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>下载 Telegram</h3>
+        <p>在手机应用商店搜索 <strong>Telegram</strong>（iOS / Android 均可），下载并注册账号。部分地区可能需要 VPN，连接后注册即可。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>搜索 KORA Bot</h3>
+        <p>在 Telegram 搜索框输入 <strong>@Kora_china_bot</strong>，找到 KORA 官方机器人，点击进入对话。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>开始对话</h3>
+        <p>用英文告诉 KORA 你的需求。比如 "I just landed in Shanghai, how do I get to the city center?" —— 它会立刻回复你。</p>
+      </div>
+    </div>
+
+    <div class="platforms">
+      <div class="platform-chip">
+        <span class="icon">📱</span>
+        <span>Telegram</span>
+      </div>
+      <div class="platform-chip">
+        <span class="icon">💬</span>
+        <span>WhatsApp</span>
+      </div>
+      <div class="platform-chip">
+        <span class="icon">🌐</span>
+        <span>Web App</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= WHY KORA ======= -->
+<section class="section" style="background: var(--surface); border-top: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Why KORA</div>
+      <h2 class="section-title">为什么外国旅客选 KORA？</h2>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>AI 即时响应</h3>
+        <p>不用等攻略、不用翻论坛、不用问朋友。一个问题发过去，KORA 秒回。7×24 小时在线，深夜落地也不慌。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>懂中国也懂你</h3>
+        <p>KORA 由 AI 驱动，理解中国本地生活（用什么 App、去哪吃、怎么付款），同时用你熟悉的英文回答。像本地朋友一样靠谱。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌍</div>
+        <h3>多城覆盖</h3>
+        <p>北京、上海、广州、深圳、成都、杭州、西安、重庆、南京、苏州、厦门、长沙、武汉、青岛、昆明……去哪都有它。</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>AI 驱动，快速迭代</h3>
+        <p>来自真实用户的 35 万+ 对话数据持续优化 KORA 的回答质量。越用越懂你的需求。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= CITIES ======= -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Coverage</div>
+      <h2 class="section-title">15+ 城市，持续扩展中</h2>
+    </div>
+    <div class="city-tags">
+      <span class="city-tag">🏙️ 上海</span>
+      <span class="city-tag">🏯 北京</span>
+      <span class="city-tag">🌆 广州</span>
+      <span class="city-tag">🏗️ 深圳</span>
+      <span class="city-tag">🐼 成都</span>
+      <span class="city-tag">🏞️ 杭州</span>
+      <span class="city-tag">🏛️ 西安</span>
+      <span class="city-tag">🌉 重庆</span>
+      <span class="city-tag">🏰 南京</span>
+      <span class="city-tag">🌸 苏州</span>
+      <span class="city-tag">🌊 厦门</span>
+      <span class="city-tag">🌶️ 长沙</span>
+      <span class="city-tag">🏫 武汉</span>
+      <span class="city-tag">🍺 青岛</span>
+      <span class="city-tag">🌿 昆明</span>
+      <span class="city-tag" style="border-style: dashed;">+ 更多城市陆续上线</span>
+    </div>
+  </div>
+</section>
+
+<!-- ======= FAQ ======= -->
+<section class="section" style="background: var(--surface); border-top: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">FAQ</div>
+      <h2 class="section-title">常见问题</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+          KORA 是免费的吗？
+          <span class="arrow">▼</span>
+        </div>
+        <div class="faq-a">是的，KORA 目前完全免费。我们希望通过真实的用户反馈让产品变得更好。未来可能会有高级功能，但基础对话服务将始终保持免费。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+          需要翻墙才能用吗？
+          <span class="arrow">▼</span>
+        </div>
+        <div class="faq-a">Telegram 在国内部分地区可能需要 VPN 才能访问。如果已经在国外，可以直接使用。KORA 也在 Web 和 WhatsApp 上可用，你可以选择最方便的方式。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+          KORA 支持哪些语言？
+          <span class="arrow">▼</span>
+        </div>
+        <div class="faq-a">目前 KORA 主要支持英文对话。产品面向来华外国旅客设计，英文是目前最通用的交互语言。未来计划支持更多语言。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+          KORA 和普通翻译软件有什么区别？
+          <span class="arrow">▼</span>
+        </div>
+        <div class="faq-a">KORA 不是翻译软件。它是一个 AI 城市生活向导——不仅告诉你某句话中文怎么说，更告诉你在中国旅行该怎么做。它会推荐餐厅、规划路线、教你用移动支付，像一个住在当地的会说英文的朋友。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+          你们怎么保证回答的准确性？
+          <span class="arrow">▼</span>
+        </div>
+        <div class="faq-a">KORA 基于大语言模型构建，我们从 35 万+ 真实对话中持续优化 prompt 和产品逻辑，并通过用户反馈不断修正回答。同时 KORA 会明确告诉用户哪些信息需要二次确认（如实时交通、营业时间等）。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= CTA ======= -->
+<section class="hero" style="padding-top: 80px; padding-bottom: 100px;">
+  <div class="container">
+    <h2 style="font-size: clamp(28px, 4vw, 42px); font-weight: 800; letter-spacing: -1px; margin-bottom: 16px;">
+      下一次来中国，让 KORA 陪你
+    </h2>
+    <p style="font-size: 17px; color: var(--text-secondary); margin-bottom: 32px;">
+      打开 Telegram，搜索 @Kora_china_bot，开始你的第一段对话 👇
+    </p>
+    <a href="https://t.me/Kora_china_bot" target="_blank" rel="noopener" class="btn-primary" style="font-size: 16px; padding: 16px 36px;">
+      💬 @Kora_china_bot
+    </a>
+  </div>
+</section>
+
+<!-- ======= FOOTER ======= -->
+<footer class="footer">
+  <div class="container">
+    <p>KORA — AI-powered city life guide for travelers in China</p>
+    <p style="margin-top: 6px;">
+      <span>Telegram: <a href="https://t.me/Kora_china_bot">@Kora_china_bot</a></span>
+      <span style="margin: 0 8px; color: var(--border);">|</span>
+      <span>Available on <a href="#">Telegram</a> · <a href="#">WhatsApp</a> · <a href="#">Web</a></span>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
